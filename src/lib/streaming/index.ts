@@ -1,19 +1,17 @@
 import "server-only";
 import { licensedCatalogProvider } from "./licensed-catalog";
+import { animeflvProvider } from "./providers/animeflv";
+import { kitsuneProviders } from "./providers/kitsune";
 import type { EpisodeAvailability, StreamProvider, StreamSource } from "./types";
 
 /**
  * Registro de proveedores, por orden de prioridad.
  *
- * Ahora mismo no hay ninguno con vídeo: el catálogo con licencia está vacío
- * (src/data/licensed-streams.json), así que ningún episodio se reproduce y
- * la página del episodio muestra el tráiler y "Dónde verlo".
- *
- * Para añadir un proveedor (tu CDN, Mux, Cloudflare Stream, un catálogo en
- * Firestore…) implementa `StreamProvider` en esta carpeta y añádelo a la lista.
+ * Lo que tiene licencia va siempre primero. AnimeFLV va antes que Kitsune
+ * porque sirve subtítulo en español; Kitsune rellena el resto.
  */
 function providers(): StreamProvider[] {
-  return [licensedCatalogProvider];
+  return [licensedCatalogProvider, animeflvProvider, ...kitsuneProviders()];
 }
 
 export async function resolveStream(animeId: number, episode: number): Promise<StreamSource | null> {
