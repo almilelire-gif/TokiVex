@@ -130,7 +130,7 @@ export default async function WatchPage({ params }: Params) {
                     {media.trailer ? " Mientras tanto, puedes ver el tráiler oficial." : ""} Abajo tienes las plataformas oficiales donde verlo.
                   </span>
                 </p>
-                <WhereToWatch links={legalStreamingLinks(media)} />
+                <WhereToWatch animeId={id} links={legalStreamingLinks(media)} />
               </div>
             )}
           </div>

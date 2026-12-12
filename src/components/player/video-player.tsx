@@ -226,6 +226,16 @@ export function VideoPlayer({ source, animeId, episode, title, cover, poster, ne
         else art.toggle();
       });
 
+      // ArtPlayer reinicia el contador cada 2 toques: tras un doble toque, cada
+      // toque simple en la misma zona suma otros 10 s (−10, −20, −30…).
+      art.on("click", (event: Event) => {
+        const prev = seekFlashRef.current;
+        if (!isMobile || art.isLock || !prev || Date.now() - prev.at > 800) return;
+        const rect = art.template.$player.getBoundingClientRect();
+        const zone = tapZone((event as MouseEvent).clientX, rect.left, rect.width);
+        if ((zone === "back" && prev.dir < 0) || (zone === "forward" && prev.dir > 0)) seekBy(prev.dir);
+      });
+
       // Teclado (ArtPlayer ya trae ←/→ 5 s, ↑/↓ volumen y espacio).
       if (!isMobile) {
         art.hotkey.add("KeyJ", () => seekBy(-1));
@@ -244,6 +254,8 @@ export function VideoPlayer({ source, animeId, episode, title, cover, poster, ne
       // Reanudación: con HLS la hace hls.js (startPosition); en MP4/Safari se busca al cargar metadatos.
       let resumed = false;
       art.on("video:loadedmetadata", () => {
+        // Deslizar el dedo de lado a lado del vídeo = ±2 min como máximo (por defecto, media duración).
+        if (art.duration > 0) ArtplayerCtor.TOUCH_MOVE_RATIO = Math.min(0.5, 120 / art.duration);
         if (resumed || !resumeAt) return;
         resumed = true;
         if (Math.abs(art.currentTime - resumeAt) > 3) art.seek = resumeAt;

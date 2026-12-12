@@ -46,6 +46,36 @@ service cloud.firestore {
         && d.updatedAt is int;
     }
 
+    // Generado con ruleUrlPattern() de src/lib/watch-links/services.ts:
+    // tests/watch-links.test.ts falla si no coinciden. Un servicio sin
+    // dominios (AnimeBox) no aparece y no admite enlaces.
+    function OFFICIAL_URL_PATTERN() {
+      return {
+        'crunchyroll': '^https://([a-z0-9-]+[.])*(crunchyroll[.]com)(/.*)?$',
+        'netflix': '^https://([a-z0-9-]+[.])*(netflix[.]com)(/.*)?$',
+        'prime-video': '^https://([a-z0-9-]+[.])*(primevideo[.]com|amazon[.]es|amazon[.]com)(/.*)?$',
+        'disney-plus': '^https://([a-z0-9-]+[.])*(disneyplus[.]com)(/.*)?$',
+        'hidive': '^https://([a-z0-9-]+[.])*(hidive[.]com)(/.*)?$',
+        'pluto-tv': '^https://([a-z0-9-]+[.])*(pluto[.]tv)(/.*)?$',
+        'tivify': '^https://([a-z0-9-]+[.])*(tivify[.]tv)(/.*)?$',
+        'rakuten-tv': '^https://([a-z0-9-]+[.])*(rakuten[.]tv)(/.*)?$',
+        'bilibili': '^https://([a-z0-9-]+[.])*(bilibili[.]tv|bilibili[.]com)(/.*)?$',
+        'ani-one-asia': '^https://([a-z0-9-]+[.])*(youtube[.]com)/(?i:@anioneasia)([/?].*)?$',
+        'anime-onegai': '^https://([a-z0-9-]+[.])*(animeonegai[.]com)(/.*)?$'
+      };
+    }
+
+    function validWatchLink(d, key) {
+      return d.keys().hasOnly(['animeId', 'serviceId', 'url', 'addedAt'])
+        && d.keys().hasAll(['animeId', 'serviceId', 'url', 'addedAt'])
+        && d.animeId is int && d.animeId > 0
+        && d.serviceId is string && d.serviceId in OFFICIAL_URL_PATTERN()
+        && d.url is string && d.url.size() <= 500
+        && d.url.matches(OFFICIAL_URL_PATTERN()[d.serviceId])
+        && d.addedAt is int
+        && key == string(d.animeId) + '_' + d.serviceId;
+    }
+
     // users/{uid}: perfil y preferencias
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
@@ -69,6 +99,12 @@ service cloud.firestore {
         allow create, update: if isOwner(uid)
           && validProgress(request.resource.data)
           && key == string(request.resource.data.animeId) + '_' + string(request.resource.data.episode);
+      }
+
+      // users/{uid}/watchLinks/{animeId}_{serviceId}: enlaces oficiales "Dónde verlo"
+      match /watchLinks/{key} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validWatchLink(request.resource.data, key);
       }
 
       // users/{uid}/history/{animeId}: último episodio visto por serie

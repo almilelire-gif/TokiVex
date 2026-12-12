@@ -77,6 +77,40 @@ describe("progress e history", () => {
   });
 });
 
+describe("watchLinks", () => {
+  const link = (over: Record<string, unknown> = {}) => ({
+    animeId: 21,
+    serviceId: "crunchyroll",
+    url: "https://www.crunchyroll.com/es/series/GRMG8ZQZR/one-piece",
+    addedAt: 1,
+    ...over,
+  });
+
+  it("el propietario guarda, lee y borra enlaces oficiales", async () => {
+    const db = env.authenticatedContext("ana").firestore();
+    await assertSucceeds(setDoc(doc(db, "users/ana/watchLinks/21_crunchyroll"), link()));
+    await assertSucceeds(setDoc(doc(db, "users/ana/watchLinks/21_ani-one-asia"), link({ serviceId: "ani-one-asia", url: "https://www.youtube.com/@AniOneAsia/videos" })));
+    await assertSucceeds(getDoc(doc(db, "users/ana/watchLinks/21_crunchyroll")));
+    await assertSucceeds(deleteDoc(doc(db, "users/ana/watchLinks/21_crunchyroll")));
+  });
+
+  it("rechaza dominios ajenos, servicios desconocidos, claves incorrectas y campos extra", async () => {
+    const db = env.authenticatedContext("ana").firestore();
+    await assertFails(setDoc(doc(db, "users/ana/watchLinks/21_crunchyroll"), link({ url: "https://crunchyroll.com.evil.example/x" })));
+    await assertFails(setDoc(doc(db, "users/ana/watchLinks/21_crunchyroll"), link({ url: "http://www.crunchyroll.com/x" })));
+    await assertFails(setDoc(doc(db, "users/ana/watchLinks/21_ani-one-asia"), link({ serviceId: "ani-one-asia", url: "https://www.youtube.com/@otro" })));
+    await assertFails(setDoc(doc(db, "users/ana/watchLinks/21_animebox"), link({ serviceId: "animebox", url: "https://animebox.example/x" })));
+    await assertFails(setDoc(doc(db, "users/ana/watchLinks/22_crunchyroll"), link()));
+    await assertFails(setDoc(doc(db, "users/ana/watchLinks/21_crunchyroll"), link({ extra: true })));
+  });
+
+  it("nadie lee ni escribe los enlaces de otro usuario", async () => {
+    const db = env.authenticatedContext("luis").firestore();
+    await assertFails(setDoc(doc(db, "users/ana/watchLinks/21_crunchyroll"), link()));
+    await assertFails(getDoc(doc(db, "users/ana/watchLinks/21_crunchyroll")));
+  });
+});
+
 describe("rutas no declaradas", () => {
   it("están denegadas", async () => {
     const db = env.authenticatedContext("ana").firestore();

@@ -163,7 +163,7 @@ export default async function AnimePage({ params }: Params) {
 
         <aside className="space-y-6">
           {media.trailer && <Trailer site={media.trailer.site} id={media.trailer.id} title={media.title} />}
-          <WhereToWatch links={legal} />
+          <WhereToWatch animeId={media.id} links={legal} />
           <section aria-labelledby="ficha" className="rounded-2xl border border-line bg-surface p-5">
             <h2 id="ficha" className="text-base font-bold">Ficha</h2>
             <dl className="mt-3 divide-y divide-line text-sm">
