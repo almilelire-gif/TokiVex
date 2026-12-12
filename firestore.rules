@@ -1,0 +1,88 @@
+rules_version = '2';
+
+// Reglas de seguridad de Cloud Firestore para TokiVex.
+// Principio: cada usuario solo puede leer y escribir SUS datos, con
+// validación estricta de forma y tamaño. Todo lo demás está denegado.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validMediaRef(d) {
+      return d.animeId is int && d.animeId > 0
+        && d.title is string && d.title.size() <= 300
+        && d.cover is string && d.cover.size() <= 1000;
+    }
+
+    function validPrefs(p) {
+      return p is map
+        && p.keys().hasOnly(['subtitleLanguage', 'audioLanguage', 'autoplayNext', 'autoSkipIntro'])
+        && (!('subtitleLanguage' in p) || p.subtitleLanguage in ['es-ES', 'es-419', 'en', 'off'])
+        && (!('audioLanguage' in p) || p.audioLanguage in ['ja', 'es-ES', 'es-419', 'en'])
+        && (!('autoplayNext' in p) || p.autoplayNext is bool)
+        && (!('autoSkipIntro' in p) || p.autoSkipIntro is bool);
+    }
+
+    function validWatchlist(d) {
+      return validMediaRef(d)
+        && d.keys().hasOnly(['animeId', 'title', 'cover', 'status', 'addedAt', 'updatedAt'])
+        && d.status in ['planned', 'watching', 'completed', 'dropped']
+        && d.addedAt is int && d.updatedAt is int;
+    }
+
+    function validProgress(d) {
+      return validMediaRef(d)
+        && d.keys().hasOnly(['animeId', 'title', 'cover', 'episode', 'position', 'duration', 'completed', 'updatedAt'])
+        && d.episode is int && d.episode > 0 && d.episode < 100000
+        && d.position is number && d.position >= 0
+        && d.duration is number && d.duration > 0 && d.duration < 86400
+        && d.completed is bool
+        && d.updatedAt is int;
+    }
+
+    // users/{uid}: perfil y preferencias
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['displayName', 'preferences', 'createdAt', 'updatedAt'])
+        && (!('displayName' in request.resource.data)
+            || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 60))
+        && (!('preferences' in request.resource.data) || validPrefs(request.resource.data.preferences));
+
+      // users/{uid}/watchlist/{animeId}
+      match /watchlist/{animeId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && validWatchlist(request.resource.data)
+          && animeId == string(request.resource.data.animeId);
+      }
+
+      // users/{uid}/progress/{animeId}_{episodio}
+      match /progress/{key} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && validProgress(request.resource.data)
+          && key == string(request.resource.data.animeId) + '_' + string(request.resource.data.episode);
+      }
+
+      // users/{uid}/history/{animeId}: último episodio visto por serie
+      match /history/{animeId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && validProgress(request.resource.data)
+          && animeId == string(request.resource.data.animeId);
+      }
+    }
+
+    // Cualquier otra ruta: denegada.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

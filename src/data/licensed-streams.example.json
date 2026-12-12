@@ -1,0 +1,14 @@
+[
+  {
+    "anilistId": 123456,
+    "episode": 1,
+    "url": "https://cdn.tu-dominio.es/anime/123456/ep1/master.m3u8",
+    "type": "hls",
+    "audioLanguage": "ja",
+    "attribution": "© Titular de los derechos. Emitido por TokiVex bajo licencia para España.",
+    "subtitles": [
+      { "lang": "es-ES", "label": "Español (España)", "url": "https://cdn.tu-dominio.es/anime/123456/ep1/es-ES.vtt", "default": true }
+    ],
+    "skip": { "intro": [90, 180] }
+  }
+]

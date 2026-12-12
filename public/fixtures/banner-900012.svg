@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="500" viewBox="0 0 1900 500">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0.4"><stop offset="0" stop-color="#0b0d12"/><stop offset="0.55" stop-color="#38bdf8"/><stop offset="1" stop-color="#0b0d12"/></linearGradient></defs>
+<rect width="1900" height="500" fill="url(#g)"/>
+<circle cx="1400" cy="120" r="260" fill="#fff" opacity="0.08"/><circle cx="1100" cy="480" r="200" fill="#fff" opacity="0.06"/>
+<text x="1850" y="460" text-anchor="end" font-family="sans-serif" font-size="120" font-weight="800" fill="#fff" opacity="0.10">灯台の魔女</text>
+</svg>

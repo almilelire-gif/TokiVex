@@ -1,0 +1,47 @@
+{
+  "name": "tokivex",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TokiVex: plataforma web de anime (PWA) para usuarios de España.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "icons": "node scripts/generate-icons.mjs",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-tokivex \"vitest run -c vitest.rules.config.mts\"",
+    "emulators": "firebase emulators:start --project demo-tokivex"
+  },
+  "dependencies": {
+    "artplayer": "^5.4.0",
+    "clsx": "^2.1.1",
+    "firebase": "^13.5.0",
+    "hls.js": "^1.7.5",
+    "lucide-react": "^1.91.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.1",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

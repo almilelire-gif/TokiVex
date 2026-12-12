@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+/*
+ * Sistema visual TokiVex
+ * - Base: negro tinta del icono (#0b0d12) y azul marino de la marca (#14284f).
+ * - Acento de acción: azul "Vex" (#2f62e8, contraste AA con texto blanco).
+ * - Estado "en emisión": coral (#ff5c7a).
+ * Inspirado en la jerarquía de las apps de streaming (hero + carruseles + tab bar),
+ * con paleta propia derivada del icono (no se replica la marca de terceros).
+ */
+@theme {
+  --color-ink: #0b0d12;
+  --color-surface: #12151d;
+  --color-surface-2: #1a1f2b;
+  --color-surface-3: #232a3a;
+  --color-line: #262d3d;
+  --color-brand: #14284f;
+  --color-brand-2: #1d3a73;
+  --color-accent: #2f62e8;
+  --color-accent-hover: #3b6ff5;
+  --color-accent-fg: #8fb0ff;
+  --color-live: #ff5c7a;
+  --color-gold: #f5c04a;
+  --color-fg: #f2f4f8;
+  --color-muted: #aab3c5;
+  --color-subtle: #7e889d;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-outfit), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 0.625rem;
+  --breakpoint-3xl: 1920px;
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --header-h: 4rem;
+    --tabbar-h: calc(4rem + env(safe-area-inset-bottom));
+  }
+  html {
+    background: var(--color-ink);
+    color: var(--color-fg);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: var(--header-h);
+  }
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  /* Foco visible y consistente para teclado. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent-fg);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  /* Evita el zoom automático de iOS en inputs (< 16 px). */
+  input, select, textarea { font-size: 16px; }
+  button, a, [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 1680px;
+    margin-inline: auto;
+    padding-inline: max(1rem, env(safe-area-inset-left));
+  }
+  @media (min-width: 768px) {
+    .container-page { padding-inline: 2rem; }
+  }
+  @media (min-width: 1280px) {
+    .container-page { padding-inline: 3.5rem; }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: 0.5rem;
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    transition: background-color 150ms, color 150ms, border-color 150ms, transform 120ms;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--color-accent); color: #fff; }
+  .btn-primary:hover { background: var(--color-accent-hover); }
+  .btn-outline { border: 2px solid var(--color-accent-fg); color: var(--color-accent-fg); }
+  .btn-outline:hover { background: color-mix(in oklab, var(--color-accent-fg) 12%, transparent); }
+  .btn-ghost { color: var(--color-muted); }
+  .btn-ghost:hover { color: var(--color-fg); background: var(--color-surface-2); }
+  .btn-icon { min-width: 44px; padding: 0; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 0.875rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    transition: all 150ms;
+  }
+  .chip:hover { color: var(--color-fg); border-color: var(--color-subtle); }
+  .chip[aria-current="true"], .chip[aria-pressed="true"], .chip[aria-selected="true"] {
+    background: var(--color-fg);
+    border-color: var(--color-fg);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 0.875rem;
+    border-radius: 0.5rem;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-line);
+    color: var(--color-fg);
+  }
+  .field:focus { outline: none; border-color: var(--color-accent-fg); }
+  .field::placeholder { color: var(--color-subtle); }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-surface-2) 0%, var(--color-surface-3) 50%, var(--color-surface-2) 100%);
+    background-size: 800px 100%;
+    animation: var(--animate-shimmer);
+    border-radius: var(--radius-card);
+  }
+
+  /* Carrusel horizontal: scroll nativo con snap (táctil y trackpad), sin barra visible. */
+  .rail {
+    display: grid;
+    grid-auto-flow: column;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 0.25rem;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail > * { scroll-snap-align: start; }
+  @media (min-width: 768px) {
+    .rail { gap: 1rem; }
+  }
+
+  .line-clamp-hero {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* Ajustes de ArtPlayer con los colores de TokiVex. */
+.art-video-player {
+  --art-theme: var(--color-accent-fg) !important;
+  font-family: var(--font-sans) !important;
+}
+.art-video-player .art-notice { font-size: 14px; }
