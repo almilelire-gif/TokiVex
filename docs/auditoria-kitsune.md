@@ -46,7 +46,8 @@ Revisión del repositorio original hecha sobre el commit `c7fa855` (18-11-2026),
 | Zustand, TanStack Query, axios, framer-motion, shadcn/Radix | **Se eliminan** | Server Components + un contexto React cubren el caso; menos JS en móvil |
 | Manifest + Workbox precompilado | **Se reemplazan** por `src/app/manifest.ts` y un `public/sw.js` legible | Iconos *maskable*, orientación libre, atajos y capturas |
 | Scrapers, extractores, `wreq-js`, `/api/proxy`, *companion* | **No se portan** | Motivos legales y técnicos de la sección 2. Se sustituyen por una capa de proveedores de vídeo **con licencia** (`src/lib/streaming`) |
-| Comentarios, importación de AniList, mapa de calor del perfil | **Fuera del alcance inicial** | Los comentarios exigen moderación y aviso legal propio. Se pueden añadir sobre la misma capa de datos |
+| Comentarios (`comments` en PocketBase) | **Sustituidos por valoraciones y reseñas** (`reviews/{animeId}/items/{uid}` en Firestore, `src/components/catalog/reviews-section.tsx`) | Una reseña por usuario y serie, reglas validadas; moderación desde la consola |
+| Importación de AniList, mapa de calor del perfil | **Fuera del alcance** | Se pueden añadir sobre la misma capa de datos |
 | Dockerfile standalone | **Se mantiene**, actualizado (Node 22, `npm ci`, *healthcheck*) | |
 | Workflow de Docker Hub + repo de infraestructura | **Se reemplaza** por CI de calidad (lint, tipos, tests, build, reglas de Firestore) | El original depende de secretos y de un repo privado del autor |
 
@@ -66,3 +67,9 @@ Revisión del repositorio original hecha sobre el commit `c7fa855` (18-11-2026),
 - **Catálogo de emisiones con licencia:** JSON versionado o remoto (`TOKIVEX_LICENSED_CATALOG_URL`). Si crece, puede pasar a Firestore leído desde el servidor con el Admin SDK, como un nuevo `StreamProvider`.
 
 **Alternativas.** Si se prefiere seguir con PocketBase, Supabase o una API propia, basta con implementar `UserDataRepository` y `AuthService` (`src/lib/data/types.ts`). La interfaz de usuario no cambia.
+
+## 5. Revisión posterior: «los vídeos no se reproducen»
+
+- **Causa:** no es un fallo del reproductor. En Kitsune el vídeo salía de los *scrapers* y del proxy, que TokiVex no incluye. Sin catálogo con licencia y con `TOKIVEX_DEMO_STREAMS` sin definir, ningún episodio tiene fuente y se muestra el tráiler.
+- **Cambio:** con `npm run dev` el vídeo de demostración se activa solo si la variable no está definida. En producción hay que añadir fuentes con licencia (`src/data/licensed-streams.json` o `TOKIVEX_LICENSED_CATALOG_URL`).
+- **Rebobinado:** se añaden los botones ±10 s, el doble toque por zonas en móvil (ArtPlayer pausaba con el doble toque) y los atajos J/K/L/M/F/0–9 (`src/components/player/seek.ts`, con tests).

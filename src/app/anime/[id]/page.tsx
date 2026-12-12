@@ -14,6 +14,7 @@ import { EpisodeList } from "@/components/catalog/episode-list";
 import { LiveBadge, ScoreBadge } from "@/components/catalog/badges";
 import { MediaRow } from "@/components/catalog/media-row";
 import { ResumeButton } from "@/components/catalog/resume-button";
+import { ReviewsSection } from "@/components/catalog/reviews-section";
 import { Trailer } from "@/components/catalog/trailer";
 import { WatchlistButton } from "@/components/catalog/watchlist-button";
 import { WhereToWatch } from "@/components/catalog/where-to-watch";
@@ -176,6 +177,8 @@ export default async function AnimePage({ params }: Params) {
           </section>
         </aside>
       </div>
+
+      <ReviewsSection animeId={media.id} />
 
       {media.relations.length > 0 && (
         <MediaRow

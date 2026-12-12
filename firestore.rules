@@ -80,6 +80,28 @@ service cloud.firestore {
       }
     }
 
+    // reviews/{animeId}/items/{uid}: reseñas públicas, una por usuario y serie.
+    function validReview(d, animeId, uid) {
+      return d.keys().hasOnly(['animeId', 'uid', 'authorName', 'rating', 'title', 'body', 'spoiler', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['animeId', 'uid', 'authorName', 'rating', 'title', 'body', 'spoiler', 'createdAt', 'updatedAt'])
+        && d.animeId is int && string(d.animeId) == animeId
+        && d.uid == uid
+        && d.authorName is string && d.authorName.size() > 0 && d.authorName.size() <= 60
+        && d.rating is int && d.rating >= 1 && d.rating <= 5
+        && d.title is string && d.title.size() <= 100
+        && d.body is string && d.body.size() <= 3000
+        && d.spoiler is bool
+        && d.createdAt is int && d.updatedAt is int && d.updatedAt >= d.createdAt;
+    }
+
+    match /reviews/{animeId}/items/{uid} {
+      allow read: if true;
+      allow delete: if isOwner(uid);
+      allow create: if isOwner(uid) && validReview(request.resource.data, animeId, uid);
+      allow update: if isOwner(uid) && validReview(request.resource.data, animeId, uid)
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
     // Cualquier otra ruta: denegada.
     match /{document=**} {
       allow read, write: if false;

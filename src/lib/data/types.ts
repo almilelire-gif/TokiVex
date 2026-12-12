@@ -100,3 +100,84 @@ export const LOCAL_USER: AppUser = {
   photoURL: null,
   isLocal: true,
 };
+
+// ── Reseñas y valoraciones (estilo Crunchyroll: 1–5 estrellas + reseña opcional) ──
+
+export type Stars = 1 | 2 | 3 | 4 | 5;
+
+export interface Review {
+  animeId: number;
+  /** Autor; el id del documento es el uid, así hay una sola reseña por usuario y serie. */
+  uid: string;
+  authorName: string;
+  rating: Stars;
+  /** Título y texto opcionales: se puede valorar sin escribir reseña. */
+  title: string;
+  body: string;
+  spoiler: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ReviewSummary {
+  count: number;
+  /** Media de 1 a 5 (0 si no hay valoraciones). */
+  average: number;
+  /** Número de valoraciones de 1, 2, 3, 4 y 5 estrellas (índices 0–4). */
+  distribution: [number, number, number, number, number];
+}
+
+export type ReviewSort = "recent" | "best" | "worst";
+
+export interface ReviewInput {
+  animeId: number;
+  rating: Stars;
+  title: string;
+  body: string;
+  spoiler: boolean;
+}
+
+export const REVIEW_LIMITS = { title: 100, body: 3000, authorName: 60 } as const;
+
+export interface ReviewRepository {
+  readonly kind: "local" | "firestore";
+  /** false = solo se guarda en este dispositivo (perfil local, sin cuenta). */
+  readonly isPublic: boolean;
+  summary(animeId: number): Promise<ReviewSummary>;
+  list(animeId: number, sort: ReviewSort, limit?: number): Promise<Review[]>;
+  getMine(animeId: number): Promise<Review | null>;
+  save(input: ReviewInput): Promise<Review>;
+  remove(animeId: number): Promise<void>;
+}
+
+export function isStars(n: unknown): n is Stars {
+  return n === 1 || n === 2 || n === 3 || n === 4 || n === 5;
+}
+
+/** Recorta y valida una reseña antes de guardarla (mismas reglas que firestore.rules). */
+export function normalizeReviewInput(input: ReviewInput): ReviewInput {
+  if (!Number.isInteger(input.animeId) || input.animeId <= 0) throw new Error("Serie no válida.");
+  if (!isStars(input.rating)) throw new Error("Elige de 1 a 5 estrellas.");
+  const title = input.title.trim().slice(0, REVIEW_LIMITS.title);
+  const body = input.body.trim().slice(0, REVIEW_LIMITS.body);
+  if (title && !body) throw new Error("Escribe el texto de la reseña o borra el título.");
+  return { animeId: input.animeId, rating: input.rating, title, body, spoiler: Boolean(input.spoiler) && Boolean(body) };
+}
+
+export function summarize(reviews: Pick<Review, "rating">[]): ReviewSummary {
+  const distribution: ReviewSummary["distribution"] = [0, 0, 0, 0, 0];
+  let sum = 0;
+  for (const r of reviews) {
+    distribution[r.rating - 1] = (distribution[r.rating - 1] ?? 0) + 1;
+    sum += r.rating;
+  }
+  return { count: reviews.length, average: reviews.length ? sum / reviews.length : 0, distribution };
+}
+
+export function sortReviews<T extends Pick<Review, "rating" | "updatedAt">>(list: T[], sort: ReviewSort): T[] {
+  const copy = [...list];
+  if (sort === "best") copy.sort((a, b) => b.rating - a.rating || b.updatedAt - a.updatedAt);
+  else if (sort === "worst") copy.sort((a, b) => a.rating - b.rating || b.updatedAt - a.updatedAt);
+  else copy.sort((a, b) => b.updatedAt - a.updatedAt);
+  return copy;
+}

@@ -84,3 +84,41 @@ describe("rutas no declaradas", () => {
     await assertFails(getDoc(doc(db, "streams/1")));
   });
 });
+
+describe("reviews/{animeId}/items/{uid}", () => {
+  const review = (over: Record<string, unknown> = {}) => ({
+    animeId: 21,
+    uid: "ana",
+    authorName: "Ana",
+    rating: 5,
+    title: "Genial",
+    body: "Me ha encantado.",
+    spoiler: false,
+    createdAt: 1,
+    updatedAt: 1,
+    ...over,
+  });
+
+  it("cualquiera puede leer; solo el autor escribe la suya", async () => {
+    const ana = env.authenticatedContext("ana").firestore();
+    await assertSucceeds(setDoc(doc(ana, "reviews/21/items/ana"), review()));
+    await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), "reviews/21/items/ana")));
+    const luis = env.authenticatedContext("luis").firestore();
+    await assertFails(setDoc(doc(luis, "reviews/21/items/ana"), review({ authorName: "Hack" })));
+    await assertFails(deleteDoc(doc(luis, "reviews/21/items/ana")));
+    await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), "reviews/21/items/x"), review({ uid: "x" })));
+  });
+
+  it("valida nota, ids, tamaños y fecha de creación", async () => {
+    const ana = env.authenticatedContext("ana").firestore();
+    await assertFails(setDoc(doc(ana, "reviews/21/items/ana"), review({ rating: 6 })));
+    await assertFails(setDoc(doc(ana, "reviews/22/items/ana"), review())); // animeId no coincide
+    await assertFails(setDoc(doc(ana, "reviews/21/items/ana"), review({ uid: "luis" })));
+    await assertFails(setDoc(doc(ana, "reviews/21/items/ana"), review({ body: "x".repeat(3001) })));
+    await assertFails(setDoc(doc(ana, "reviews/21/items/ana"), review({ likes: 999 })));
+    await assertSucceeds(setDoc(doc(ana, "reviews/21/items/ana"), review()));
+    await assertFails(setDoc(doc(ana, "reviews/21/items/ana"), review({ createdAt: 0, updatedAt: 2 })));
+    await assertSucceeds(setDoc(doc(ana, "reviews/21/items/ana"), review({ rating: 3, updatedAt: 2 })));
+    await assertSucceeds(deleteDoc(doc(ana, "reviews/21/items/ana")));
+  });
+});

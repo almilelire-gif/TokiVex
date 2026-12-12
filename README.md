@@ -30,6 +30,8 @@
 - **Descubrimiento:** *hero* destacado, filas de Tendencias, Temporada actual, Más populares, Mejor valorados y Próximamente; buscador con sugerencias; filtros por género, formato, estado, temporada y año.
 - **Ficha de serie:** sinopsis, datos técnicos, episodios con estado de visionado, tráiler (se carga solo al pulsar), plataformas oficiales, relacionados y recomendaciones. Incluye JSON-LD para SEO.
 - **Reproductor (ArtPlayer + hls.js):** traducido al español de España; guarda el progreso y reanuda; botón «Saltar opening» o salto automático; cuenta atrás para el siguiente episodio; subtítulos según tus preferencias; HLS nativo en Safari/iOS; reintentos ante cortes de red y mensajes de error claros. En móvil: bloqueo de controles, ×2 manteniendo pulsado y giro automático en pantalla completa.
+- **Rebobinado:** botones −10 s / +10 s en la barra; en móvil, **doble toque** a la izquierda/derecha (−10/+10 s, se acumula con toques seguidos) y en el centro para pausar; deslizar sobre el vídeo o arrastrar la línea de tiempo. Teclado: ←/→ 5 s, **J/L** 10 s, **K** o espacio pausa, **M** silencio, **F** pantalla completa, **0–9** saltan al 0–90 %.
+- **Valoraciones y reseñas:** de 1 a 5 estrellas con media y reparto, reseña con título y aviso de *spoilers*, orden por fecha o nota, edición y borrado. Con cuenta son públicas (Firestore); sin cuenta se guardan en el dispositivo y se publican al iniciar sesión.
 - **Mis listas:** lista con estados (Pendiente, Viendo, Completado, Abandonado) y «Continuar viendo».
 - **Calendario semanal** en hora peninsular (`Europe/Madrid`, cambios de hora incluidos).
 - **Cuentas opcionales** con Firebase (correo/contraseña y Google). Sin Firebase hay un **perfil local**, y al iniciar sesión los datos locales se suben a la cuenta.
@@ -148,7 +150,10 @@ users/{uid}                          { displayName, preferences, createdAt, upda
 users/{uid}/watchlist/{animeId}      { animeId, title, cover, status, addedAt, updatedAt }
 users/{uid}/progress/{animeId}_{ep}  { animeId, episode, position, duration, completed, title, cover, updatedAt }
 users/{uid}/history/{animeId}        último episodio visto de cada serie (para «Continuar viendo»)
+reviews/{animeId}/items/{uid}        { animeId, uid, authorName, rating 1–5, title, body, spoiler, createdAt, updatedAt }
 ```
+
+- Las reseñas se leen sin sesión, pero cada usuario solo escribe **la suya** (id del documento = su uid). La media y el reparto usan consultas de agregación (`count`/`average`), que cuestan 1 lectura por cada 1000 reseñas. Para moderar, borra documentos desde la consola de Firebase.
 
 - `firestore.rules` solo deja que cada usuario lea y escriba **sus** documentos, con validación estricta de campos, tipos, rangos e identificadores. Cualquier otra ruta queda denegada.
 - No hacen falta índices compuestos: las consultas usan índices simples automáticos.
@@ -254,7 +259,17 @@ Antes de lanzar en producción, revisa este checklist:
 
 ## Publicar en GitHub
 
-Con Git:
+Este directorio **ya es un repositorio Git**: no hace falta `git init`. Desde la carpeta del proyecto:
+
+```bash
+git add -A
+git commit -m "feat: rebobinado y reseñas"
+git branch -M main
+git remote add origin https://github.com/<tu-usuario>/TokiVex.git   # solo la primera vez
+git push -u origin main
+```
+
+Si empiezas en una carpeta nueva sin historial:
 
 ```bash
 git init -b main
