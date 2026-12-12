@@ -11,7 +11,7 @@ describe("catálogo de emisiones con licencia", () => {
     expect(isValidEntry(null)).toBe(false);
   });
 
-  it("sin entradas ni demo, ningún episodio está disponible", async () => {
+  it("sin entradas, ningún episodio está disponible", async () => {
     const { episodeAvailability, resolveStream } = await import("@/lib/streaming");
     expect(await episodeAvailability(123)).toEqual({ kind: "none" });
     expect(await resolveStream(123, 1)).toBeNull();

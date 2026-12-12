@@ -33,12 +33,6 @@ export function isFirebaseConfigured(): boolean {
 export const serverConfig = {
   /** "anilist" (por defecto) o "fixtures" (datos de ejemplo sin red, para CI y desarrollo offline). */
   catalogSource: (process.env.TOKIVEX_CATALOG_SOURCE ?? "anilist") as "anilist" | "fixtures",
-  /** Activa el proveedor de vídeo de demostración (contenido con licencia abierta). */
-  // Sin valor explícito: activado en desarrollo (para que el reproductor funcione nada más
-  // clonar) y desactivado en producción.
-  demoStreams:
-    process.env.TOKIVEX_DEMO_STREAMS === "true" ||
-    (process.env.TOKIVEX_DEMO_STREAMS === undefined && process.env.NODE_ENV === "development"),
   /** URL opcional de un catálogo JSON de emisiones con licencia (ver README). */
   licensedCatalogUrl: process.env.TOKIVEX_LICENSED_CATALOG_URL || "",
 };

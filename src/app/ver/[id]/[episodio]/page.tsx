@@ -113,7 +113,6 @@ export default async function WatchPage({ params }: Params) {
                 {source.subtitles.length > 0 && (
                   <span className="rounded border border-line px-2 py-1 text-muted">Subtítulos: {source.subtitles.map((s) => s.label).join(", ")}</span>
                 )}
-                {source.provider === "demo" && <span className="rounded bg-gold px-2 py-1 font-bold text-ink">VÍDEO DE DEMOSTRACIÓN</span>}
               </div>
             )}
             {source && (

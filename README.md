@@ -11,7 +11,7 @@
 
 ---
 
-> **Contenido de vídeo.** TokiVex **solo reproduce vídeo con licencia**: tu catálogo propio o licenciado, o un vídeo de demostración con licencia abierta. **No** incluye *scrapers*, extractores ni proxies de webs de terceros. El proyecto original (Kitsune) sí los tenía; no se han portado por motivos legales y técnicos ([auditoría](docs/auditoria-kitsune.md)). Cuando una serie no está disponible, TokiVex muestra **dónde verla legalmente** (datos de AniList) y su tráiler oficial.
+> **Contenido de vídeo.** TokiVex **solo reproduce vídeo con licencia**: tu catálogo propio o licenciado. **Ahora mismo no hay ningún proveedor de vídeo configurado**, así que no se reproduce ningún episodio hasta que añadas uno (ver «Añadir contenido con licencia»). **No** incluye *scrapers*, extractores ni proxies de webs de terceros. El proyecto original (Kitsune) sí los tenía; no se han portado por motivos legales y técnicos ([auditoría](docs/auditoria-kitsune.md)). Cuando una serie no está disponible, TokiVex muestra **dónde verla legalmente** (datos de AniList) y su tráiler oficial.
 
 ## Capturas
 
@@ -104,7 +104,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Abre <http://localhost:3000>. Sin tocar nada más, TokiVex usa AniList para el catálogo, el **vídeo de demostración** para reproducir y el **perfil local** para tus datos.
+Abre <http://localhost:3000>. Sin tocar nada más, TokiVex usa AniList para el catálogo, ningún proveedor de vídeo (los episodios muestran el tráiler y dónde verlos) y el **perfil local** para tus datos.
 
 Para trabajar sin conexión a AniList (en un tren, en CI…), pon `TOKIVEX_CATALOG_SOURCE=fixtures` en `.env.local`.
 
@@ -114,7 +114,6 @@ Para trabajar sin conexión a AniList (en un tren, en CI…), pon `TOKIVEX_CATAL
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | En producción | `http://localhost:3000` | URL pública (Open Graph, sitemap, robots) |
 | `TOKIVEX_CATALOG_SOURCE` | No | `anilist` | `anilist` o `fixtures` (series ficticias sin red) |
-| `TOKIVEX_DEMO_STREAMS` | No | `false` | `true`: todos los episodios reproducen el vídeo de demostración (CC BY) |
 | `TOKIVEX_LICENSED_CATALOG_URL` | No | vacío | URL HTTPS de un JSON con tu catálogo de emisiones |
 | `TMDB_API_KEY` | No | vacío | Sinopsis en español de TMDB (gratis, sin cuota mensual). Recomendado |
 | `DEEPL_API_KEY` | No | vacío | Traduce las sinopsis de AniList al español de España (DeepL; las claves gratuitas acaban en `:fx`) |
@@ -198,7 +197,7 @@ Opción B, **catálogo remoto**: publica ese mismo JSON en una URL HTTPS y defí
 
 Opción C, **proveedor propio** (Mux, Cloudflare Stream, Firestore con Admin SDK…): implementa `StreamProvider` (`src/lib/streaming/types.ts`) y regístralo en `src/lib/streaming/index.ts`.
 
-Tu CDN debe permitir CORS desde tu dominio para los `.m3u8`, segmentos y `.vtt`. **Desactiva** `TOKIVEX_DEMO_STREAMS` en producción.
+Tu CDN debe permitir CORS desde tu dominio para los `.m3u8`, segmentos y `.vtt`.
 
 ## PWA: instalación y pruebas en móvil y PC
 
@@ -246,12 +245,12 @@ TokiVex usa SSR y rutas de API, así que **no funciona en GitHub Pages**. Opcion
     --build-arg NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=... \
     --build-arg NEXT_PUBLIC_FIREBASE_PROJECT_ID=... \
     --build-arg NEXT_PUBLIC_FIREBASE_APP_ID=... .
-  docker run -p 3000:3000 -e TOKIVEX_DEMO_STREAMS=false tokivex
+  docker run -p 3000:3000 tokivex
   ```
 
 Antes de lanzar en producción, revisa este checklist:
 
-- [ ] `NEXT_PUBLIC_SITE_URL` apunta a tu dominio y `TOKIVEX_DEMO_STREAMS=false`.
+- [ ] `NEXT_PUBLIC_SITE_URL` apunta a tu dominio.
 - [ ] Reglas de Firestore desplegadas y dominio autorizado en Firebase Auth.
 - [ ] Solo hay contenido del que tienes derechos en el catálogo de emisiones, y tu CDN permite CORS.
 - [ ] Textos legales (aviso legal, privacidad, cookies) adaptados a tu caso y al RGPD/LSSI.
@@ -298,5 +297,5 @@ gh pr create --fill
 ## Créditos y licencia
 
 - Basado en [Kitsune](https://github.com/Dovakiin0/Kitsune), © 2026 Dovakiin0 (MIT). TokiVex reescribe la mayor parte del código; se conservan la licencia y la atribución.
-- Datos de series: [AniList](https://anilist.co). Vídeo de demostración: «Big Buck Bunny», © Blender Foundation, CC BY 3.0.
+- Datos de series: [AniList](https://anilist.co).
 - Licencia: [MIT](LICENSE).

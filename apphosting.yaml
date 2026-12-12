@@ -14,9 +14,6 @@ env:
   - variable: TOKIVEX_CATALOG_SOURCE
     value: anilist
     availability: [RUNTIME]
-  - variable: TOKIVEX_DEMO_STREAMS
-    value: "false"
-    availability: [RUNTIME]
 
   # Configuración web de Firebase (identificadores públicos, no son secretos,
   # pero se definen fuera del código). Descomenta y rellena con los valores de

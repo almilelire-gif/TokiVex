@@ -1,18 +1,19 @@
 import "server-only";
-import { serverConfig } from "@/lib/config";
-import { demoProvider } from "./demo";
 import { licensedCatalogProvider } from "./licensed-catalog";
 import type { EpisodeAvailability, StreamProvider, StreamSource } from "./types";
 
 /**
- * Registro de proveedores, por orden de prioridad. Para añadir uno nuevo
- * (p. ej. tu CDN, Mux, Cloudflare Stream o un catálogo en Firestore)
- * implementa `StreamProvider` y añádelo aquí.
+ * Registro de proveedores, por orden de prioridad.
+ *
+ * Ahora mismo no hay ninguno con vídeo: el catálogo con licencia está vacío
+ * (src/data/licensed-streams.json), así que ningún episodio se reproduce y
+ * la página del episodio muestra el tráiler y "Dónde verlo".
+ *
+ * Para añadir un proveedor (tu CDN, Mux, Cloudflare Stream, un catálogo en
+ * Firestore…) implementa `StreamProvider` en esta carpeta y añádelo a la lista.
  */
 function providers(): StreamProvider[] {
-  const list: StreamProvider[] = [licensedCatalogProvider];
-  if (serverConfig.demoStreams) list.push(demoProvider);
-  return list;
+  return [licensedCatalogProvider];
 }
 
 export async function resolveStream(animeId: number, episode: number): Promise<StreamSource | null> {

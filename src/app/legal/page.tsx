@@ -29,13 +29,6 @@ export default function LegalPage() {
           </p>
         </section>
         <section>
-          <h2 className="mb-2 text-lg font-bold text-fg">Vídeo de demostración</h2>
-          <p>
-            En modo demostración se usa «Big Buck Bunny», © Blender Foundation (peach.blender.org), con licencia Creative
-            Commons Atribución 3.0.
-          </p>
-        </section>
-        <section>
           <h2 className="mb-2 text-lg font-bold text-fg">Software de código abierto</h2>
           <p>
             TokiVex parte del proyecto Kitsune (© 2026 Dovakiin0, licencia MIT). Usa también Next.js, React, ArtPlayer, hls.js,
