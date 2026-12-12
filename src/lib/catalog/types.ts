@@ -23,6 +23,8 @@ export interface MediaSummary {
   description?: string;
   /** Idioma de `description`: "en" (original de AniList) o "es" (traducida o propia). */
   descriptionLang?: "es" | "en";
+  /** Origen de la sinopsis: AniList (original), TMDB (español) o traducción automática. */
+  descriptionSource?: "anilist" | "tmdb" | "machine" | "local";
 }
 
 export interface ExternalLink {

@@ -1,6 +1,6 @@
 import "server-only";
 import { serverConfig } from "@/lib/config";
-import { translateToSpanish } from "@/lib/translate";
+import { spanishDescription } from "@/lib/translate";
 import * as anilist from "./anilist";
 import * as fixtures from "./fixtures";
 import type { HomeCatalog, MediaDetail, MediaSummary } from "./types";
@@ -12,12 +12,12 @@ import type { HomeCatalog, MediaDetail, MediaSummary } from "./types";
 const useFixtures = serverConfig.catalogSource === "fixtures";
 const source = useFixtures ? fixtures : anilist;
 
-/** Las sinopsis de AniList están en inglés: se traducen si hay clave configurada. */
+/** Las sinopsis de AniList están en inglés: se buscan en español en TMDB o se traducen. */
 async function localize<T extends MediaSummary>(media: T): Promise<T> {
   if (!media.description) return media;
-  if (useFixtures) return { ...media, descriptionLang: "es" };
-  const { text, translated } = await translateToSpanish(media.description);
-  return { ...media, description: text, descriptionLang: translated ? "es" : "en" };
+  if (useFixtures) return { ...media, descriptionLang: "es", descriptionSource: "local" };
+  const { text, source } = await spanishDescription({ ...media, description: media.description });
+  return { ...media, description: text, descriptionLang: source === "anilist" ? "en" : "es", descriptionSource: source };
 }
 
 const HERO_SLIDES = 6;

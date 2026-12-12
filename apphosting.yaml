@@ -34,6 +34,9 @@ env:
   #   value: "1:000000000000:web:xxxxxxxx"
   #   availability: [BUILD, RUNTIME]
 
+  # Sinopsis en español desde TMDB (secreto de Cloud Secret Manager):
+  # - variable: TMDB_API_KEY
+  #   secret: tmdbApiKey
   # Traducción automática de sinopsis (secreto de Cloud Secret Manager):
   # - variable: DEEPL_API_KEY
   #   secret: deeplApiKey

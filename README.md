@@ -114,6 +114,7 @@ Para trabajar sin conexión a AniList (en un tren, en CI…), pon `TOKIVEX_CATAL
 | `TOKIVEX_CATALOG_SOURCE` | No | `anilist` | `anilist` o `fixtures` (series ficticias sin red) |
 | `TOKIVEX_DEMO_STREAMS` | No | `false` | `true`: todos los episodios reproducen el vídeo de demostración (CC BY) |
 | `TOKIVEX_LICENSED_CATALOG_URL` | No | vacío | URL HTTPS de un JSON con tu catálogo de emisiones |
+| `TMDB_API_KEY` | No | vacío | Sinopsis en español de TMDB (gratis, sin cuota mensual). Recomendado |
 | `DEEPL_API_KEY` | No | vacío | Traduce las sinopsis de AniList al español de España (DeepL; las claves gratuitas acaban en `:fx`) |
 | `GOOGLE_TRANSLATE_API_KEY` | No | vacío | Alternativa a DeepL (Google Cloud Translation) |
 | `NEXT_PUBLIC_FIREBASE_API_KEY` | Para cuentas | vacío | Configuración web de Firebase |
@@ -163,7 +164,13 @@ NEXT_PUBLIC_FIREBASE_USE_EMULATORS=true npm run dev  # en otra terminal (con la 
 
 ## Sinopsis en español
 
-AniList solo ofrece las sinopsis en inglés. Si defines `DEEPL_API_KEY` (o `GOOGLE_TRANSLATE_API_KEY`), TokiVex las traduce en el servidor al español de España. Cada texto se traduce una sola vez y se guarda 30 días en la caché de datos de Next.js, que en Vercel persiste entre visitas. Solo se traducen la ficha de la serie y las diapositivas del banner de portada, para no gastar cuota. Sin clave, la sinopsis se muestra en inglés y la ficha lo indica.
+AniList solo ofrece las sinopsis en inglés. TokiVex busca la versión en español por este orden:
+
+1. **TMDB** (`TMDB_API_KEY`): sinopsis en español de España escritas por personas. Es gratis, sin tarjeta y sin cuota mensual. Solo se acepta un resultado si el título coincide exactamente y es animación; ante la duda, no se muestra nada de TMDB. Saca la clave en <https://www.themoviedb.org/settings/api>.
+2. **Traducción automática** (`DEEPL_API_KEY` o `GOOGLE_TRANSLATE_API_KEY`), opcional, para las series que TMDB no tenga en español.
+3. Si no hay nada de lo anterior, se muestra el **original en inglés** y la ficha lo indica.
+
+Cada resultado se guarda 30 días en la caché de datos de Next.js, que en Vercel persiste entre visitas. Solo se consultan la ficha de cada serie y las diapositivas del banner de portada.
 
 ## Añadir contenido con licencia
 

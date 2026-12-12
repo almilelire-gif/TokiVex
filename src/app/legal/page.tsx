@@ -22,6 +22,11 @@ export default function LegalPage() {
             <a className="text-accent-fg underline" href="https://anilist.co" target="_blank" rel="noreferrer">AniList</a>. Las
             imágenes y marcas pertenecen a sus respectivos titulares.
           </p>
+          <p className="mt-2">
+            Las sinopsis en español proceden, cuando están disponibles, de{" "}
+            <a className="text-accent-fg underline" href="https://www.themoviedb.org" target="_blank" rel="noreferrer">TMDB</a>.
+            Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB.
+          </p>
         </section>
         <section>
           <h2 className="mb-2 text-lg font-bold text-fg">Vídeo de demostración</h2>
