@@ -21,6 +21,8 @@ export interface MediaSummary {
   nextAiring: { episode: number; airingAt: number } | null;
   /** Solo en algunos listados (p. ej. destacados de portada). */
   description?: string;
+  /** Idioma de `description`: "en" (original de AniList) o "es" (traducida o propia). */
+  descriptionLang?: "es" | "en";
 }
 
 export interface ExternalLink {

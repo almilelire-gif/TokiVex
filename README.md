@@ -114,6 +114,8 @@ Para trabajar sin conexión a AniList (en un tren, en CI…), pon `TOKIVEX_CATAL
 | `TOKIVEX_CATALOG_SOURCE` | No | `anilist` | `anilist` o `fixtures` (series ficticias sin red) |
 | `TOKIVEX_DEMO_STREAMS` | No | `false` | `true`: todos los episodios reproducen el vídeo de demostración (CC BY) |
 | `TOKIVEX_LICENSED_CATALOG_URL` | No | vacío | URL HTTPS de un JSON con tu catálogo de emisiones |
+| `DEEPL_API_KEY` | No | vacío | Traduce las sinopsis de AniList al español de España (DeepL; las claves gratuitas acaban en `:fx`) |
+| `GOOGLE_TRANSLATE_API_KEY` | No | vacío | Alternativa a DeepL (Google Cloud Translation) |
 | `NEXT_PUBLIC_FIREBASE_API_KEY` | Para cuentas | vacío | Configuración web de Firebase |
 | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Para cuentas | vacío | ″ |
 | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Para cuentas | vacío | ″ |
@@ -158,6 +160,10 @@ users/{uid}/history/{animeId}        último episodio visto de cada serie (para 
 npm run emulators                                   # Auth :9099, Firestore :8080, UI :4000
 NEXT_PUBLIC_FIREBASE_USE_EMULATORS=true npm run dev  # en otra terminal (con la config web en .env.local)
 ```
+
+## Sinopsis en español
+
+AniList solo ofrece las sinopsis en inglés. Si defines `DEEPL_API_KEY` (o `GOOGLE_TRANSLATE_API_KEY`), TokiVex las traduce en el servidor al español de España. Cada texto se traduce una sola vez y se guarda 30 días en la caché de datos de Next.js, que en Vercel persiste entre visitas. Solo se traducen la ficha de la serie y las diapositivas del banner de portada, para no gastar cuota. Sin clave, la sinopsis se muestra en inglés y la ficha lo indica.
 
 ## Añadir contenido con licencia
 

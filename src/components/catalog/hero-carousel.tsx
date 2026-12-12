@@ -103,7 +103,7 @@ export function HeroCarousel({ items }: { items: MediaSummary[] }) {
                   </div>
                   <p className="mt-1 text-sm text-muted">{m.genres.slice(0, 3).map((g) => t(GENRES_ES, g)).join(", ")}</p>
                   {m.description && (
-                    <p className="line-clamp-hero mt-4 hidden text-[15px] leading-relaxed text-fg/85 md:block">{m.description}</p>
+                    <p lang={m.descriptionLang === "en" ? "en" : undefined} className="line-clamp-hero mt-4 hidden text-[15px] leading-relaxed text-fg/85 md:block">{m.description}</p>
                   )}
                   <div className="mt-6 flex items-center justify-center gap-3 md:justify-start">
                     <Link href={`/anime/${m.id}`} className="btn btn-primary min-w-48">

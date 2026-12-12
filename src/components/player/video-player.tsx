@@ -89,8 +89,9 @@ export function VideoPlayer({ source, animeId, episode, title, cover, poster, ne
         url: source.url,
         type: source.type === "hls" ? "m3u8" : "mp4",
         poster: poster ?? source.poster ?? "",
-        lang: "es-ES",
-        i18n: { "es-ES": artplayerEsES } as I18n,
+        // ArtPlayer pasa `lang` a minúsculas antes de buscar la traducción.
+        lang: "es-es",
+        i18n: { "es-es": artplayerEsES } as I18n,
         theme: "#8fb0ff",
         volume: 0.8,
         autoplay: true,
@@ -195,7 +196,10 @@ export function VideoPlayer({ source, animeId, episode, title, cover, poster, ne
         }
         save();
       });
-      art.on("pause", () => save(true));
+      art.on("video:pause", () => {
+        setShowSkip(false);
+        save(true);
+      });
       art.on("video:ended", () => {
         save(true);
         if (nextEpisodeHref && prefsRef.current.autoplayNext) setCountdown(NEXT_COUNTDOWN);
@@ -248,7 +252,7 @@ export function VideoPlayer({ source, animeId, episode, title, cover, poster, ne
             if (artRef.current && source.skip?.intro) artRef.current.seek = source.skip.intro[1];
             setShowSkip(false);
           }}
-          className="btn absolute bottom-16 right-4 z-20 border border-white/30 bg-ink/80 text-fg backdrop-blur hover:bg-ink"
+          className="btn absolute bottom-14 right-2 z-20 min-h-9 border border-white/30 bg-ink/80 px-3 text-xs text-fg backdrop-blur hover:bg-ink md:bottom-16 md:right-4 md:min-h-11 md:px-5 md:text-sm"
         >
           <SkipForward className="size-4" aria-hidden /> Saltar opening
         </button>

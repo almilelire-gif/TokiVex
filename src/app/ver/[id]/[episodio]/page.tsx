@@ -74,15 +74,17 @@ export default async function WatchPage({ params }: Params) {
               poster={media.banner ?? undefined}
               nextEpisodeHref={next}
             />
+          ) : media.trailer ? (
+            // Sin fuente con licencia: se ofrece el tráiler oficial en el hueco del reproductor.
+            <div className="md:[&>div]:rounded-xl [&>div]:rounded-none">
+              <Trailer site={media.trailer.site} id={media.trailer.id} title={media.title} />
+            </div>
           ) : (
             <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-surface md:rounded-xl">
               {media.banner && <img src={media.banner} alt="" className="absolute inset-0 size-full object-cover opacity-25" />}
               <div className="relative max-w-md p-6 text-center">
                 <Lock className="mx-auto size-10 text-subtle" aria-hidden />
                 <h2 className="mt-3 text-lg font-bold">Este episodio no está disponible en TokiVex</h2>
-                <p className="mt-2 text-sm text-muted">
-                  Solo emitimos contenido con licencia. Puedes verlo en las plataformas oficiales que aparecen más abajo.
-                </p>
               </div>
             </div>
           )}
@@ -120,8 +122,14 @@ export default async function WatchPage({ params }: Params) {
               </p>
             )}
             {!source && (
-              <div className="mt-6 grid gap-6 md:grid-cols-2">
-                {media.trailer && <Trailer site={media.trailer.site} id={media.trailer.id} title={media.title} />}
+              <div className="mt-4 space-y-4">
+                <p className="flex items-start gap-2 rounded-xl border border-line bg-surface p-4 text-sm text-muted">
+                  <Lock className="mt-0.5 size-4 shrink-0 text-subtle" aria-hidden />
+                  <span>
+                    Este episodio no está disponible en TokiVex: solo emitimos contenido con licencia.
+                    {media.trailer ? " Mientras tanto, puedes ver el tráiler oficial." : ""} Abajo tienes las plataformas oficiales donde verlo.
+                  </span>
+                </p>
                 <WhereToWatch links={legalStreamingLinks(media)} />
               </div>
             )}

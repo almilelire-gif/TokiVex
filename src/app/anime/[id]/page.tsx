@@ -136,9 +136,13 @@ export default async function AnimePage({ params }: Params) {
             {media.description && (
               <div className="mx-auto mt-6 max-w-3xl text-left md:mx-0">
                 <h2 className="sr-only">Sinopsis</h2>
-                <p className="whitespace-pre-line text-[15px] leading-relaxed text-fg/85">{media.description}</p>
+                <p lang={media.descriptionLang === "en" ? "en" : undefined} className="whitespace-pre-line text-[15px] leading-relaxed text-fg/85">{media.description}</p>
                 {serverConfig.catalogSource === "anilist" && (
-                  <p className="mt-2 text-xs text-subtle">Sinopsis proporcionada por AniList (en inglés).</p>
+                  <p className="mt-2 text-xs text-subtle">
+                    {media.descriptionLang === "es"
+                      ? "Sinopsis de AniList traducida automáticamente del inglés."
+                      : "Sinopsis proporcionada por AniList (solo disponible en inglés)."}
+                  </p>
                 )}
               </div>
             )}

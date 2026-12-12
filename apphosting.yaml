@@ -34,6 +34,10 @@ env:
   #   value: "1:000000000000:web:xxxxxxxx"
   #   availability: [BUILD, RUNTIME]
 
+  # Traducción automática de sinopsis (secreto de Cloud Secret Manager):
+  # - variable: DEEPL_API_KEY
+  #   secret: deeplApiKey
+
   # Catálogo remoto de emisiones con licencia (puede contener URLs firmadas):
   # guárdalo como secreto de Cloud Secret Manager.
   # - variable: TOKIVEX_LICENSED_CATALOG_URL
