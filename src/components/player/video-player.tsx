@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { RotateCcw, SkipForward, TriangleAlert, X } from "lucide-react";
+import { Rewind, FastForward, RotateCcw, SkipForward, TriangleAlert, X } from "lucide-react";
 import type Artplayer from "artplayer";
 import type { I18n } from "artplayer";
 import type Hls from "hls.js";
@@ -11,6 +11,12 @@ import { DEFAULT_PREFERENCES, type UserPreferences } from "@/lib/data/types";
 import type { StreamSource } from "@/lib/streaming/types";
 import { formatDuration } from "@/lib/i18n/format";
 import { artplayerEsES } from "./artplayer-es";
+import { accumulate, clampSeek, percentSeek, SEEK_STEP_S, tapZone } from "./seek";
+
+const ICON_BACK = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/><text x="12" y="15.5" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg>`;
+const ICON_FWD = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/><text x="12" y="15.5" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg>`;
+
+type SeekFlash = { dir: -1 | 1; total: number; at: number };
 
 interface Props {
   source: StreamSource;
@@ -39,6 +45,8 @@ export function VideoPlayer({ source, animeId, episode, title, cover, poster, ne
   const [showSkip, setShowSkip] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const prefsRef = useRef<UserPreferences>(DEFAULT_PREFERENCES);
+  const [seekFlash, setSeekFlash] = useState<SeekFlash | null>(null);
+  const seekFlashRef = useRef<SeekFlash | null>(null);
 
   /** Guarda el progreso (con limitación de frecuencia salvo `force`). */
   const save = useCallback(
@@ -74,6 +82,9 @@ export function VideoPlayer({ source, animeId, episode, title, cover, poster, ne
       ]);
       if (destroyed || !containerRef.current) return;
       prefsRef.current = prefs;
+      // En móvil el doble toque lo gestiona TokiVex (rebobinar/avanzar por zonas), no ArtPlayer.
+      ArtplayerCtor.MOBILE_DBCLICK_PLAY = false;
+      const isMobile = ArtplayerCtor.utils.isMobile;
       const resumeAt =
         saved && !saved.completed && saved.position > 10 && saved.position < saved.duration - 30 ? saved.position : 0;
 
@@ -117,6 +128,24 @@ export function VideoPlayer({ source, animeId, episode, title, cover, poster, ne
         ...(preferredSub
           ? { subtitle: { url: preferredSub.url, type: "vtt" as const, encoding: "utf-8", escape: true, style: { fontSize: "clamp(16px, 2.6vw, 30px)" } } }
           : {}),
+        controls: [
+          {
+            name: "tokivex-back",
+            position: "left",
+            index: 11,
+            html: ICON_BACK,
+            tooltip: `Retroceder ${SEEK_STEP_S} s`,
+            click: () => seekBy(-1),
+          },
+          {
+            name: "tokivex-forward",
+            position: "left",
+            index: 12,
+            html: ICON_FWD,
+            tooltip: `Avanzar ${SEEK_STEP_S} s`,
+            click: () => seekBy(1),
+          },
+        ],
         settings: source.subtitles.length
           ? [
               {
@@ -139,7 +168,7 @@ export function VideoPlayer({ source, animeId, episode, title, cover, poster, ne
             ]
           : [],
         customType: {
-          m3u8: async (video: HTMLVideoElement, url: string) => {
+          m3u8: async (video: HTMLVideoElement, url: string, art: Artplayer) => {
             const { default: HlsCtor } = await import("hls.js");
             if (HlsCtor.isSupported()) {
               hls?.destroy();
@@ -174,6 +203,43 @@ export function VideoPlayer({ source, animeId, episode, title, cover, poster, ne
         },
       });
       artRef.current = art;
+
+      /** Desplaza ±10 s (acumulando toques seguidos) y muestra el indicador. */
+      function seekBy(dir: -1 | 1) {
+        const player = artRef.current;
+        if (!player) return;
+        player.seek = clampSeek(player.currentTime, dir * SEEK_STEP_S, player.duration);
+        const next = accumulate(seekFlashRef.current, dir, Date.now());
+        seekFlashRef.current = next;
+        setSeekFlash(next);
+      }
+
+      // Móvil: doble toque por zonas (izquierda −10 s · centro pausa · derecha +10 s).
+      art.on("dblclick", (event: Event) => {
+        if (!isMobile || art.isLock) return;
+        const rect = art.template.$player.getBoundingClientRect();
+        const e = event as MouseEvent & { changedTouches?: TouchList };
+        const x = e.changedTouches?.[0]?.clientX ?? e.clientX;
+        const zone = tapZone(x, rect.left, rect.width);
+        if (zone === "back") seekBy(-1);
+        else if (zone === "forward") seekBy(1);
+        else art.toggle();
+      });
+
+      // Teclado (ArtPlayer ya trae ←/→ 5 s, ↑/↓ volumen y espacio).
+      if (!isMobile) {
+        art.hotkey.add("KeyJ", () => seekBy(-1));
+        art.hotkey.add("KeyL", () => seekBy(1));
+        art.hotkey.add("KeyK", () => art.toggle());
+        art.hotkey.add("KeyM", () => (art.muted = !art.muted));
+        art.hotkey.add("KeyF", () => (art.fullscreen = !art.fullscreen));
+        for (let d = 0; d <= 9; d++) {
+          art.hotkey.add(`Digit${d}`, () => {
+            const to = percentSeek(d, art.duration);
+            if (to !== null) art.seek = to;
+          });
+        }
+      }
 
       // Reanudación: con HLS la hace hls.js (startPosition); en MP4/Safari se busca al cargar metadatos.
       let resumed = false;
@@ -230,6 +296,16 @@ export function VideoPlayer({ source, animeId, episode, title, cover, poster, ne
     // eslint-disable-next-line react-hooks/exhaustive-deps -- se reinicia por fuente/episodio/reintento
   }, [ready, source.url, episode, attempt]);
 
+  // El indicador de rebobinado desaparece solo.
+  useEffect(() => {
+    if (!seekFlash) return;
+    const id = window.setTimeout(() => {
+      seekFlashRef.current = null;
+      setSeekFlash(null);
+    }, 700);
+    return () => window.clearTimeout(id);
+  }, [seekFlash]);
+
   // Cuenta atrás para el siguiente episodio.
   useEffect(() => {
     if (countdown === null || !nextEpisodeHref) return;
@@ -244,6 +320,22 @@ export function VideoPlayer({ source, animeId, episode, title, cover, poster, ne
   return (
     <div className="relative aspect-video w-full overflow-hidden bg-black md:rounded-xl">
       <div ref={containerRef} className="absolute inset-0" />
+
+      {seekFlash && (
+        <div
+          key={seekFlash.at}
+          aria-live="polite"
+          className={`pointer-events-none absolute inset-y-0 z-20 flex w-1/3 items-center justify-center ${
+            seekFlash.dir < 0 ? "left-0 rounded-r-[50%]" : "right-0 rounded-l-[50%]"
+          } bg-white/10 animate-[fade-out_700ms_ease-out_forwards]`}
+        >
+          <span className="flex flex-col items-center gap-1 text-sm font-bold text-white drop-shadow">
+            {seekFlash.dir < 0 ? <Rewind className="size-7" aria-hidden /> : <FastForward className="size-7" aria-hidden />}
+            {seekFlash.dir < 0 ? "−" : "+"}
+            {seekFlash.total} s
+          </span>
+        </div>
+      )}
 
       {showSkip && source.skip?.intro && (
         <button

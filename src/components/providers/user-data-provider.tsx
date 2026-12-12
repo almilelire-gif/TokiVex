@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { createAuthService } from "@/lib/data/auth";
 import { LocalUserDataRepository, MemoryStorage } from "@/lib/data/local-repository";
-import { LOCAL_USER, type AppUser, type AuthService, type UserDataRepository } from "@/lib/data/types";
+import { LocalReviewRepository } from "@/lib/data/local-reviews";
+import { LOCAL_USER, type AppUser, type AuthService, type ReviewRepository, type UserDataRepository } from "@/lib/data/types";
 
 interface UserDataContextValue {
   /** Usuario actual. Sin sesión se usa el perfil local del dispositivo. */
@@ -12,6 +13,8 @@ interface UserDataContextValue {
   ready: boolean;
   auth: AuthService;
   repo: UserDataRepository;
+  /** Reseñas: públicas con cuenta, solo en el dispositivo con perfil local. */
+  reviews: ReviewRepository;
   /** Se incrementa tras cada cambio: úsalo como dependencia para recargar datos. */
   revision: number;
   notifyChange: () => void;
@@ -30,9 +33,12 @@ function browserStorage() {
 
 export function UserDataProvider({ children }: { children: React.ReactNode }) {
   const auth = useMemo(() => createAuthService(), []);
-  const localRepo = useMemo(() => new LocalUserDataRepository(browserStorage()), []);
+  const storage = useMemo(() => browserStorage(), []);
+  const localRepo = useMemo(() => new LocalUserDataRepository(storage), [storage]);
+  const localReviews = useMemo(() => new LocalReviewRepository(storage), [storage]);
   const [user, setUser] = useState<AppUser>(LOCAL_USER);
   const [repo, setRepo] = useState<UserDataRepository>(localRepo);
+  const [reviews, setReviews] = useState<ReviewRepository>(localReviews);
   const [ready, setReady] = useState(false);
   const [revision, setRevision] = useState(0);
   const notifyChange = useCallback(() => setRevision((r) => r + 1), []);
@@ -42,16 +48,19 @@ export function UserDataProvider({ children }: { children: React.ReactNode }) {
       if (!u || u.isLocal) {
         setUser(LOCAL_USER);
         setRepo(localRepo);
+        setReviews(localReviews);
         setReady(true);
         setRevision((r) => r + 1);
         return;
       }
-      const [{ getFirebase }, { FirestoreUserDataRepository }] = await Promise.all([
+      const [{ getFirebase }, { FirestoreUserDataRepository }, { FirestoreReviewRepository }] = await Promise.all([
         import("@/lib/data/firebase-client"),
         import("@/lib/data/firestore-repository"),
+        import("@/lib/data/firestore-reviews"),
       ]);
       const { db } = await getFirebase();
       const remote = new FirestoreUserDataRepository(db, u.uid);
+      const remoteReviews = new FirestoreReviewRepository(db, u.uid, u.displayName);
 
       // Primer inicio de sesión en este dispositivo: se suben los datos del perfil local.
       const snap = localRepo.snapshot();
@@ -65,16 +74,27 @@ export function UserDataProvider({ children }: { children: React.ReactNode }) {
           console.error("[TokiVex] No se pudieron migrar los datos locales:", err);
         }
       }
+      // Las valoraciones hechas sin cuenta se publican al iniciar sesión.
+      const pending = localReviews.all();
+      if (pending.length) {
+        try {
+          for (const r of pending) await remoteReviews.save(r);
+          localReviews.reset();
+        } catch (err) {
+          console.error("[TokiVex] No se pudieron publicar las reseñas locales:", err);
+        }
+      }
       setUser(u);
       setRepo(remote);
+      setReviews(remoteReviews);
       setReady(true);
       setRevision((r) => r + 1);
     });
-  }, [auth, localRepo]);
+  }, [auth, localRepo, localReviews]);
 
   const value = useMemo(
-    () => ({ user, ready, auth, repo, revision, notifyChange }),
-    [user, ready, auth, repo, revision, notifyChange],
+    () => ({ user, ready, auth, repo, reviews, revision, notifyChange }),
+    [user, ready, auth, repo, reviews, revision, notifyChange],
   );
   return <UserDataContext.Provider value={value}>{children}</UserDataContext.Provider>;
 }
